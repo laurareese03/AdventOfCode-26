@@ -1,22 +1,28 @@
 program = open('program.txt').read().strip()
 
-order = 'roygbv'
-previous = 'r'
-program_count = 0
+order = 'roygbv' # used for indexing (how far to next letter)
+alphabet = 'rvbgyo' # used to find maximum distance
 
-for current in program:
-  program_count += (order.index(current) - order.index(previous)) % 6 or 6
+def get_count(program):
+  previous = 'r'
+  count = 0
 
-  previous = current
+  for current in program:
+    count += (order.index(current) - order.index(previous)) % 6 or 6 # there should be a 1 index modulo
+    previous = current
 
-alphabet = 'rvbgvyo'
-sorted_count = 0
-previous = 'r'
-program = sorted(program, key=lambda word: [alphabet.index(c) for c in word])
+  return count
 
-for current in program:
-  sorted_count += (order.index(current) - order.index(previous)) % 6 or 6
+sorted_program = sorted(program, key=lambda word: [alphabet.index(c) for c in word])
 
-  previous = current
+print(get_count(program), get_count(sorted_program))
 
-print(program_count, sorted_count)
+# could we also for part b simply:
+#   1. count the total number of each letter
+#   2. multiply the count of each letter (minus 1) by 6
+#   3. add 5 for each change in letter
+#   4. ????
+#   5. profit
+# there would likely be some off by one errors in that one, but provided counting
+# is quicker than sorting, it could be more efficient...
+# also should probably memoize the index of each letter but ehhhhhhhhhh
