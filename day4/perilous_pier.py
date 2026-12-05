@@ -1,5 +1,3 @@
-import numpy as np
-
 barcodes = open('barcodes.txt').read().strip().split('\n')
 
 def check_column(code, instr_len):
