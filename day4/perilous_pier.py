@@ -12,13 +12,20 @@ def check_column(code, instr_len):
 
   return True
 
-total = 0
+all_codes_total = 0
 for code in barcodes:
   cont = True
   instruction_length = 1
   while not check_column(code, instruction_length):
     instruction_length += 1
     
-  total += instruction_length
+  all_codes_total += instruction_length
 
-print(total)
+# part b
+mega_code = open('barcodes.txt').read().strip().replace('\n', '')
+
+instruction_length = 1
+while not (check_column(mega_code, instruction_length)):
+  instruction_length += 1
+
+print(all_codes_total, instruction_length)
