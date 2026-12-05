@@ -23,42 +23,30 @@ def act_buttons(button, value):
   return value
 
 text = open('buttons.txt').read().strip().split(' ')
-buttons = ['']
+buttons = []
 
 for button in text:
   buttons.append(re.search(r'\[(.*)\]', button).group(1))
 
-reached_values = set()
-
-for i in range(len(buttons)**3):
-  checks = [int(j) for j in list(str(np.base_repr(i, base=len(buttons), padding=3))[-3:])]
-
-  value = 0
-  for check in checks:
-    button = buttons[check]
-    value = act_buttons(button, value)
-
-  reached_values.add(value)
-
-print(sum(reached_values))
-
-# part b using iterative deepening
-buttons.remove('')
 frontier = queue.Queue()
-frontier.put(0)
+frontier.put((0, 0))
+max_visited = set()
 visited = set()
 iteration = 0
 
 while not frontier.empty():
-  current = frontier.get()
+  (current, depth) = frontier.get()
 
   if current in visited:
     continue
-  else:
-    visited.add(current)
-    for button in buttons:
-      new_value = act_buttons(button, current)
-      if new_value not in visited and new_value < 10000:
-        frontier.put(new_value)
 
-print(sum(visited))
+  visited.add(current)
+  if depth <= 3:
+    max_visited.add(current)
+
+  for button in buttons:
+    new_value = act_buttons(button, current)
+    if new_value not in visited and new_value < 10000:
+      frontier.put((new_value, depth + 1))
+
+print(sum(max_visited), sum(visited))
