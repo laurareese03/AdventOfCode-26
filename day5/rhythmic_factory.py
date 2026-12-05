@@ -1,4 +1,4 @@
-import re, numpy as np, math
+import re, numpy as np, math, queue
 
 def act_buttons(button, value):
   if button == '':
@@ -40,10 +40,25 @@ for i in range(len(buttons)**3):
 
   reached_values.add(value)
 
-total = 0
-for i in reached_values:
-  total += i
+print(sum(reached_values))
 
-print(total)
+# part b using iterative deepening
+buttons.remove('')
+frontier = queue.Queue()
+frontier.put(0)
+visited = set()
+iteration = 0
 
-print(sum(range(9999)))
+while not frontier.empty():
+  current = frontier.get()
+
+  if current in visited:
+    continue
+  else:
+    visited.add(current)
+    for button in buttons:
+      new_value = act_buttons(button, current)
+      if new_value not in visited and new_value < 10000:
+        frontier.put(new_value)
+
+print(sum(visited))
