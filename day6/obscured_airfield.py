@@ -1,6 +1,4 @@
-import numpy as np, queue as q, math, sys, collections
-np.set_printoptions(threshold=sys.maxsize)
-grid = np.full((100, 100), '.')
+import queue as q, math
 
 instructions = open('instruction_manual.txt').read().strip().split('\n')
 
