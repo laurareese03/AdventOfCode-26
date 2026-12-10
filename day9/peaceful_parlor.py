@@ -35,12 +35,6 @@ def get_connecting_wire(connections):
 
 def fix_wire(index):
   (a, b) = index
-
-  connected_wires = [(a+1, b), (a-1, b), (a,b+1), (a, b-1)]
-  for wire in connected_wires:
-    if wire[0] < 0 or wire[1] < 0 or wire[0] >= len(mainboard) or wire[1] >= len(mainboard[0]):
-      connected_wires.remove(wire)
-
   required_connections = []
   possible_connections = []
 
