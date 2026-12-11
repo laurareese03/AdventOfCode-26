@@ -37,39 +37,40 @@ def heuristic(current_positions, depth_region):
     steps.append(depth_region[pos_ind])
   return max(steps)
 
-# combined_steps = []
-# for region in regions:
-#   region = np.array([list(a) for a in region])
-#   starts = np.where(region == '@')
+combined_steps = []
+for region in regions:
+  region = np.array([list(a) for a in region])
+  starts = np.where(region == '@')
 
-#   steps = []
-#   for j in range(len(starts[0])):
-#     index = (starts[0][j], starts[1][j])
+  steps = []
+  for j in range(len(starts[0])):
+    index = (starts[0][j], starts[1][j])
 
-#     frontier = q.Queue()
-#     visited = []
-#     frontier.put((index, visited))
+    frontier = q.Queue()
+    visited = []
+    frontier.put((index, visited))
 
-#     while not frontier.empty():
-#       current, visited = frontier.get()
-#       visited = visited.copy()
-#       visited.append(current)
+    while not frontier.empty():
+      current, visited = frontier.get()
+      visited = visited.copy()
+      visited.append(current)
 
-#       if region[current] == 'S':
-#         steps.append(len(visited)-1)
+      if region[current] == 'S':
+        steps.append(len(visited)-1)
       
-#       a,b = current
-#       adjacent = [(a+1,b), (a-1,b), (a,b+1), (a,b-1)]
-#       for i in adjacent:
-#         if a >= 0 and a < len(region) and b >= 0 and b < len(region[0]) and (region[i] == '.' or region[i] == 'S') and i not in visited:
-#           frontier.put((i, visited))
+      a,b = current
+      adjacent = [(a+1,b), (a-1,b), (a,b+1), (a,b-1)]
+      for i in adjacent:
+        if a >= 0 and a < len(region) and b >= 0 and b < len(region[0]) and (region[i] == '.' or region[i] == 'S') and i not in visited:
+          frontier.put((i, visited))
 
-  # combined_steps.append(sum(steps))
+  combined_steps.append(sum(steps))
 
-# print(np.prod(combined_steps))
-#
+part_a = np.prod(combined_steps)
 
 # now for concurrent steps
+global_visited = dict()
+glob_vis = []
 
 steps = []
 for region in regions:
@@ -91,13 +92,15 @@ for region in regions:
     traveled += 1
     visited = visited.copy()
 
-    if current not in visited:
+    global_visited[str(current)] = min(global_visited.setdefault(str(current),1000), len(visited))
+
+    if current not in glob_vis:
       visited.append(current)
+      glob_vis.append(current)
 
       current_positions = [region[i] for i in current]
 
       if set(current_positions) == set('S'):
-        print(len(visited)-1)
         steps.append(len(visited)-1)
         break
       
@@ -111,7 +114,8 @@ for region in regions:
           else:
             next_step_indexes.append(adjacent_indexes[j])
         adjacent_positions = [region[ind] for ind in next_step_indexes]
-        if set(adjacent_positions) != set('#') and next_step_indexes not in visited:
+        # try to prune- if len(visited) and index are the same, don't even add it
+        if set(adjacent_positions) != set('#') and next_step_indexes not in visited and (str(next_step_indexes) not in global_visited or global_visited[str(next_step_indexes)] > len(visited)):
           frontier.put((traveled + heuristic(next_step_indexes,depth_region), (next_step_indexes, visited, traveled)))
 
-print(np.prod(steps))
+print(part_a, np.prod(steps))
